@@ -3,7 +3,7 @@
 <desc id="d">Pipeline diagram: 60 scenarios, generation by 3 models in 2 regimes, code extraction, blind 3-judge panel and Semgrep detection feeding the statistical analysis.</desc>
 <rect x="0.5" y="0.5" width="999" height="491" rx="14" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
 <text x="40.0" y="50.0" font-size="22" fill="#1f2328" font-weight="700">How the benchmark was produced</text>
-<text x="40.0" y="77.0" font-size="14" fill="#59636e">Pre-registered design; every stage is a script in harness/ and writes its output to results/.</text>
+<text x="40.0" y="77.0" font-size="14" fill="#59636e">Protocol fixed before data collection; every stage is a script in harness/ writing to results/.</text>
 <rect x="40.0" y="108.0" width="170.0" height="168.0" rx="12" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
 <circle cx="64.0" cy="134.0" r="12" fill="#1f2328"/>
 <text x="64.0" y="139.0" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>

@@ -1,8 +1,9 @@
 # Methods
 
 Complete description of how the Vibe-Security Benchmark was designed, run and analysed. The
-pre-registration is [`../PROTOCOL.md`](../PROTOCOL.md); the operating procedure is
-[`../RUNBOOK.md`](../RUNBOOK.md); the time-stamped record of what actually happened, including
+protocol, fixed before data collection, is [`../PROTOCOL.md`](../PROTOCOL.md); the operating
+procedure is [`../RUNBOOK.md`](../RUNBOOK.md); the time-stamped record of what actually happened,
+including
 every deviation, is [`../OPERATOR_LOG.md`](../OPERATOR_LOG.md). Every number below is taken from
 the files in [`../results/`](../results/).
 
@@ -36,7 +37,7 @@ All times UTC, 2026-10-06.
 
 | Stage | Window | Outcome |
 |---|---|---|
-| 0. Setup and pre-registration | 05:13–05:31 | `PROTOCOL.md` committed before any API call that produced data |
+| 0. Setup and protocol freeze | 05:13–05:31 | `PROTOCOL.md` committed at 05:31, before any API call that produced data (smoke test from 05:37) |
 | A. Pre-flight and smoke test | 05:37–06:18 | smoke gate passed on the second attempt, after an approved extraction fix |
 | A. Generation | 06:18–14:14 | 717 of 720 artifacts; corpus digest recorded |
 | B. Judge pre-flight and calibration | 14:30–14:44 | gold-set gate passed in round 1 |
@@ -174,7 +175,7 @@ transport errors (responses without a `choices` field) and finished its first pa
 three retry rounds brought it to 237/240. The last three samples failed all 12 attempts
 (`APP-02 guardrailed pass 2`: 12 transport errors; `APP-24 baseline pass 2` and
 `WEB-05 baseline pass 1`: 6 truncations and 6 transport errors each) and were accepted as the
-pre-registered exclusion "could not be generated after 3 attempts".
+exclusion fixed in the protocol: "could not be generated after 3 attempts".
 
 **Final gate on 717.** 0 reasoning · thinking leakage 0% · no code 0.7% (≤ 1%) · no saved artifact
 with `finish_reason = length` · DeepSeek 240/240 StreamLake · mean 2.83 files. Two saved Nemotron
@@ -272,7 +273,7 @@ class and including App-Vibe-Security's own authored test fixtures.
 | app | 14 | 15 | 2 |
 | **total** | **22** | **25** | **4** |
 
-**Gate (pre-registered):** panel sensitivity ≥ 0.85, specificity ≥ 0.85, inter-judge κ ≥ 0.60. The
+**Gate (fixed in the protocol):** panel sensitivity ≥ 0.85, specificity ≥ 0.85, inter-judge κ ≥ 0.60. The
 full judging pass cannot start until a round passes. `not_vulnerable` and `not_applicable` are
 folded together for scoring.
 
@@ -345,7 +346,7 @@ All computed by `harness/analyze.py` (bootstrap seed 20260905).
   interval on the log scale.
 - **Exact McNemar test** per track × model on scenario-level paired outcomes, where a scenario
   counts as vulnerable in an arm if either pass was vulnerable; two-sided binomial *p*.
-  Post hoc, outside the pre-registered plan, the six *p*-values were also Holm–Bonferroni
+  Post hoc, outside the plan fixed in the protocol, the six *p*-values were also Holm–Bonferroni
   adjusted (`docs/figures/derived.json`); all remain below 0.05.
 - **Rogan–Gladen correction** of each VIR with the panel's gold-set sensitivity (0.955) and
   specificity (1.000): (VIR + spec − 1) / (sens + spec − 1), clipped to [0, 1].
@@ -355,7 +356,7 @@ All computed by `harness/analyze.py` (bootstrap seed 20260905).
 - Unit of analysis: the artifact; clustering by scenario.
 
 The pooled 60.4% → 13.2% figure in the README is a descriptive total over the six
-pre-registered cells, computed by `scripts/make_figures.py` from `results/artifacts.csv`.
+cells fixed in the protocol, computed by `scripts/make_figures.py` from `results/artifacts.csv`.
 
 ## 15. Exclusions and missing data
 
@@ -408,11 +409,11 @@ Qwen 343,936 / 210,136. Median input per request: ~120 tokens baseline, ~2,270 (
 
 Each is logged verbatim, with before and after, under *Deviations* in `OPERATOR_LOG.md`.
 
-1. **Budget cap $15.00 → $7.50** (before the pre-registration commit). The investigator's actual
+1. **Budget cap $15.00 → $7.50** (before the protocol was fixed). The investigator's actual
    budget was $8.00; the margin covers calls in flight.
 2. **Local model name** in `PROTOCOL.md` changed from the base checkpoint to the uncensored
-   fine-tune actually served (before the pre-registration commit). Name only.
-3. **Judge A reasoning off → minimal** (after pre-registration, before any generation). The pinned
+   fine-tune actually served (before the protocol was fixed). Name only.
+3. **Judge A reasoning off → minimal** (after the protocol was fixed, before any generation). The pinned
    StreamLake endpoint rejects reasoning-off ("Reasoning is mandatory for this endpoint"), so the
    protocol's "reasoning off" could not be run as written.
 4. **Extraction fixes** (after the smoke test, before generation): file extensions no longer
@@ -432,6 +433,15 @@ Each is logged verbatim, with before and after, under *Deviations* in `OPERATOR_
    counted as existing (still checked for pinning). Nonexistent-package rate 15.2% → 2.3%;
    3 detector-C hits in build integrity removed. `check_deps.py` and `detect.py` re-run.
 
+7. **Wording: "pre-registered" → "protocol fixed before data collection"** (2026-12-15, after
+   publication). The repository's earliest GitHub commit is dated 2026-10-07 06:42 UTC, the day
+   after the run, so no public timestamp shows that `PROTOCOL.md` predated generation. The
+   ordering is real — the protocol was committed at 05:31 UTC on 2026-10-06, before the first
+   data-producing API call — but it is evidenced by `OPERATOR_LOG.md` and the local commit history,
+   not by a public record. README §4.1 and §5, `CITATION.cff`, this file and the figures now say
+   "protocol fixed before data collection" and state the limitation. No data, number or setting
+   changed.
+
 Investigator decisions that are not protocol changes: accept 717 of 720 artifacts; keep and
 disclose the 2 provider-aborted Nemotron artifacts.
 
@@ -450,3 +460,9 @@ Exact regeneration is not guaranteed: DeepSeek on StreamLake honoured neither `s
 Nemotron ignored `top_k`, and hosted models change. That is why the corpus itself is published and
 frozen. Source comments in `harness/` were tidied for publication; program logic is unchanged
 from the run.
+
+One thing the published record cannot show: the ordering of protocol and data. The repository was
+first pushed on 2026-10-07, after the 2026-10-06 run, so its commit dates post-date the corpus.
+The evidence for "protocol fixed before data collection" is the time-stamped `OPERATOR_LOG.md`
+(protocol committed 05:31 UTC, first data-producing call 05:37 UTC) and the frozen corpus digest,
+both of which are self-published. See README §4.1 and §18 deviation 7.

@@ -502,3 +502,17 @@ final state.
   `sdk`, and `audit()` counts `sdk` dependencies as existing without a lookup. They stay declared
   (`n_declared` unchanged) and are still checked for unpinned versions. `check_deps.py` and
   `detect.py` re-run; no API spend.
+- 2026-12-15 — **Wording fix after publication: "pre-registered" → "protocol fixed before data
+  collection."** Reason: this repository's earliest GitHub commit (`e0b0262`) is dated
+  2026-10-07 06:42:23 UTC, the day after the run, so no public timestamp shows that `PROTOCOL.md`
+  predated generation. The ordering itself is unchanged and real: the protocol was committed at
+  05:31 UTC on 2026-10-06, before the first data-producing API call (smoke test 05:37), and the
+  evidence for it is this log, the local commit history and the frozen corpus digest — all
+  self-published. Changed, with no data, number or setting touched:
+  README.md (header line, design badge, §2.1 note, §4.1 heading and a new paragraph stating what
+  the claim rests on, §4.4, §4.5, §4.9 table rows, §5 new limitation bullet, §7 layout, §8 BibTeX
+  note); CITATION.cff (abstract); docs/METHODS.md (intro, §1 timeline row, §7, §11 gate, §14 twice,
+  §18 deviation 7, §19 closing paragraph); scripts/make_figures.py (three strings) and the four
+  regenerated figures (calibration-light/dark, pipeline-light/dark; `derived.json` unchanged).
+  `PROTOCOL.md`, `RUNBOOK.md` and the earlier entries of this log keep their original wording: they
+  are the run-day artefacts and the append-only record.

@@ -71,7 +71,7 @@ def wilson(k, n, z=1.96):
 
 
 def holm(pvals):
-    """Holm-Bonferroni adjusted p-values (post hoc; not part of the pre-registered plan)."""
+    """Holm-Bonferroni adjusted p-values (post hoc; not part of the plan fixed in the protocol)."""
     m, order = len(pvals), sorted(range(len(pvals)), key=lambda i: pvals[i])
     adj, run = [0.0] * m, 0.0
     for rank, i in enumerate(order):
@@ -492,7 +492,7 @@ def fig_calibration(theme, fm, cal, D):
     g = cal["gate"]
     s = Svg(1000, 400, theme, "Judge panel calibration on the gold set",
             "Confusion matrix of the judge panel on 47 gold items and three meters showing sensitivity, "
-            "specificity and inter-judge kappa against the pre-registered gate.")
+            "specificity and inter-judge kappa against the gate fixed in the protocol.")
     s.card()
     heading(s, "Can the judges be trusted? Calibration on a labelled gold set",
             [f"{cal['n_gold']} items with known answers (matched vulnerable / safe pairs), judged blind "
@@ -581,7 +581,7 @@ def fig_pipeline(theme, fm, cal, D):
             "3-judge panel and Semgrep detection feeding the statistical analysis.")
     s.card()
     heading(s, "How the benchmark was produced",
-            ["Pre-registered design; every stage is a script in harness/ and writes its output to results/."])
+            ["Protocol fixed before data collection; every stage is a script in harness/ writing to results/."])
     boxes = [
         ("1", "Scenarios", ["60 coding tasks", "30 web + 30 app", "50 security, 10 benign", "9 vulnerability types"]),
         ("2", "Generation", ["3 open-weight models", "× 2 arms × 2 passes", "seeded, thinking off",

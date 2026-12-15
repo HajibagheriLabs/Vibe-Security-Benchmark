@@ -17,9 +17,9 @@ license:
 version: "1.0.0"
 date-released: 2026-10-07
 abstract: >-
-  A pre-registered, blind-judged benchmark of the Web-Vibe-Security and App-Vibe-Security
-  guardrails. Three open-weight models generated 717 artifacts for 60 web and mobile/desktop
-  coding tasks, with and without the projects' AGENT_RULES.md in the system prompt. A calibrated
+  A blind-judged benchmark of the Web-Vibe-Security and App-Vibe-Security guardrails, with its
+  protocol fixed before data collection. Three open-weight models generated 717 artifacts for 60
+  web and mobile/desktop coding tasks, with and without the projects' AGENT_RULES.md in the system prompt. A calibrated
   three-judge LLM panel found the targeted vulnerability in 60.4% of baseline and 13.2% of
   guardrailed security-task outputs. The projects' Semgrep rules are also compared with
   Semgrep's public registry packs. Corpus digest (SHA-256):

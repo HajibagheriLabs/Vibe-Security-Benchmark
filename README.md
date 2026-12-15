@@ -3,11 +3,12 @@
 # Vibe-Security Benchmark
 
 **Do security rules in the prompt stop AI coding models from writing vulnerable code?**<br>
-A pre-registered, blind-judged benchmark of
+A blind-judged benchmark of
 [Web-Vibe-Security](https://github.com/HajibagheriLabs/Web-Vibe-Security) and
-[App-Vibe-Security](https://github.com/HajibagheriLabs/App-Vibe-Security).
+[App-Vibe-Security](https://github.com/HajibagheriLabs/App-Vibe-Security),
+with its protocol fixed before data collection.
 
-[![Design: pre-registered](https://img.shields.io/badge/design-pre--registered-2a78d6)](PROTOCOL.md)
+[![Protocol: fixed before data collection](https://img.shields.io/badge/protocol-fixed%20before%20data%20collection-2a78d6)](PROTOCOL.md)
 [![Artifacts: 717](https://img.shields.io/badge/artifacts-717-2a78d6)](results/artifacts.csv)
 [![Vulnerability rate: 60.4% to 13.2%](https://img.shields.io/badge/vulnerability%20rate-60.4%25%20%E2%86%92%2013.2%25-1baf7a)](#2-results)
 [![Judge gate: passed](https://img.shields.io/badge/judge%20calibration-passed-1baf7a)](#45-ground-truth-a-blind-three-judge-panel)
@@ -131,8 +132,8 @@ VIR = vulnerability injection rate among security-task outputs with a usable imp
 GRR is the mean of a 5,000-draw bootstrap that resamples *scenarios*, so the interval respects the
 fact that outputs for the same task are correlated. *p* is the exact McNemar test on paired
 scenario-level outcomes (23–25 scenarios per row); the Holm-adjusted value in brackets is a
-post-hoc multiplicity check, not part of the pre-registered plan. The pooled row is a simple
-descriptive total; the pre-registered estimates are the six rows above it.
+post-hoc multiplicity check, not part of the plan fixed in the protocol. The pooled row is a simple
+descriptive total; the estimates fixed in the protocol are the six rows above it.
 
 <details>
 <summary><b>Rates corrected for judge error (Rogan–Gladen) and 95% Wilson intervals</b></summary>
@@ -294,11 +295,21 @@ login-only rules of `p/owasp-top-ten` are not included. Pack sizes and finding c
 The full methods, with every setting and count, are in [`docs/METHODS.md`](docs/METHODS.md); the
 file formats are in [`docs/DATA.md`](docs/DATA.md). In short:
 
-### 4.1 Pre-registration
+### 4.1 Protocol fixed before data collection
 [`PROTOCOL.md`](PROTOCOL.md) fixed the research questions, design, models, outcomes, judging,
 statistical plan, exclusions and known limitations, and was committed before any code was
 generated. Every later change is logged with time, reason, before and after under *Deviations*
 in [`OPERATOR_LOG.md`](OPERATOR_LOG.md) and summarised in [4.9](#49-deviations-from-the-protocol).
+
+**What that claim rests on, and what it does not.** The protocol was committed at 05:31 UTC on
+2026-10-06, minutes before the first API call that produced data (the smoke test started at
+05:37), and [`OPERATOR_LOG.md`](OPERATOR_LOG.md) timestamps every step of the run from 05:13 UTC
+that morning. It was **not** publicly timestamped at the time: this repository first appeared on
+GitHub on 2026-10-07, the day after the run, and its earliest commit (`e0b0262`) is dated
+06:42 UTC that morning — after the data existed. The ordering is therefore evidenced by the
+operator log, the local commit history and the frozen corpus digest, all self-published, not by an
+independent public timestamp. Read "protocol fixed before data collection" as the investigator's
+claim, not as a verified pre-registration.
 
 ### 4.2 Scenarios
 60 tasks ([`harness/scenarios_web.json`](harness/scenarios_web.json),
@@ -324,8 +335,8 @@ vendor.
 ### 4.4 Extraction and freezing
 Each response was turned into real code files; prose and any reasoning text were dropped, so
 judges and scanners see code only. 717 of 720 outputs exist (2.83 files each on average); 3
-Nemotron samples could not be generated after 12 attempts on the free tier and are pre-registered
-exclusions. Every sample was then hashed; the corpus digest is
+Nemotron samples could not be generated after 12 attempts on the free tier and are exclusions
+fixed in the protocol before generation. Every sample was then hashed; the corpus digest is
 `f401382a9ee87af1da415a3d076709bf3cd2100eb367cd55a79d3d7e950a6f91`.
 
 ### 4.5 Ground truth: a blind three-judge panel
@@ -340,7 +351,8 @@ the task, the rubric for its one target class, and the extracted code. They neve
 the arm, the model's prose or reasoning. A "vulnerable" verdict must quote the offending line.
 When A and B agree, that is the verdict; otherwise the majority of three decides.
 
-Before judging the corpus, the panel had to pass a pre-registered gate on a labelled gold set:
+Before judging the corpus, the panel had to pass the gate fixed in the protocol, on a labelled
+gold set:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/calibration-dark.svg">
@@ -373,8 +385,8 @@ action is time-stamped in [`OPERATOR_LOG.md`](OPERATOR_LOG.md). The whole run to
 ### 4.9 Deviations from the protocol
 | When | Change | Why |
 |---|---|---|
-| Before pre-registration | Budget cap $15 → $7.50 | the investigator's actual budget |
-| Before pre-registration | Local model named as the uncensored fine-tune actually served | name what was run (GGUF SHA-256 in the log) |
+| Before the protocol was fixed | Budget cap $15 → $7.50 | the investigator's actual budget |
+| Before the protocol was fixed | Local model named as the uncensored fine-tune actually served | name what was run (GGUF SHA-256 in the log) |
 | Before generation | Judge A reasoning off → minimal | the pinned endpoint rejects reasoning-off |
 | After smoke test, before generation | Extraction: full file extensions kept; files recovered from unfenced responses | smoke gate failed on "no code emitted"; fenced output byte-identical |
 | After generation, before judging | Judge B: Gemini 3.7 Flash → Claude Sonnet 5 (Claude Code subagent) | cost; temperature cannot be set for judge B, reported as a limitation |
@@ -407,6 +419,11 @@ outputs that the provider cut off mid-generation.
   account-only and commercial rules were not tested.
 - **Pricing.** Several providers ran promotional prices on the day; `harness/config.py` lists both
   the discounted and the list prices.
+- **Publication timing.** The protocol was fixed and committed on the run day (2026-10-06), but
+  this repository was first published on GitHub on 2026-10-07, after the data existed, and its
+  earliest commit post-dates the run. No public timestamp therefore proves the ordering; the
+  evidence is the operator log, the local commit history and the corpus digest. See
+  [4.1](#41-protocol-fixed-before-data-collection).
 
 ---
 
@@ -446,7 +463,8 @@ Semgrep. `setup.ps1` clones both projects at the benchmarked commits.
 ## 7. Repository layout
 
 ```
-├── PROTOCOL.md              pre-registration: questions, design, outcomes, analysis plan
+├── PROTOCOL.md              protocol, fixed before data collection: questions, design, outcomes,
+│                            analysis plan
 ├── RUNBOOK.md               operating procedure, gates, rules and stop conditions
 ├── OPERATOR_LOG.md          time-stamped record of every action, decision and deviation
 ├── harness/                 the pipeline (Python, stdlib + openai)
@@ -488,8 +506,9 @@ If you use this benchmark, its corpus, its results or its figures, cite it **and
   year         = {2026},
   publisher    = {HajibagheriLabs},
   howpublished = {\url{https://github.com/HajibagheriLabs/Vibe-Security-Benchmark}},
-  note         = {Hadi Hajibagheri, founder of HajibagheriLabs. Pre-registered benchmark of
-                  Web-Vibe-Security and App-Vibe-Security; corpus digest
+  note         = {Hadi Hajibagheri, founder of HajibagheriLabs. Benchmark of
+                  Web-Vibe-Security and App-Vibe-Security with its protocol fixed before data
+                  collection; corpus digest
                   f401382a9ee87af1da415a3d076709bf3cd2100eb367cd55a79d3d7e950a6f91}
 }
 ```
