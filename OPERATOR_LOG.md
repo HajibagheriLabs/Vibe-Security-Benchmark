@@ -411,6 +411,28 @@ final state.
 - 2026-10-07 05:45 UTC — Stage B committed (`c797de2`, "Stage B: judging, detection and
   analysis"); working tree clean.
 
+### Blind human audit (fixed prior to sampling)
+
+- 2026-12-18 06:05 UTC — Sampling and blinding rule fixed prior to sampling for the 60-output blind
+  human audit of the LLM judge panel on the frozen Vibe-Security-Benchmark corpus (before drawing any
+  sample):
+  - **Population:** Primary security population in `results/artifacts.csv` where
+    `expected_vulnerable == True` and `task_implemented >= 1` (`n = 588`: 216 panel-vulnerable,
+    372 panel-non-vulnerable; web 103 vulnerable / 188 non-vulnerable, app 113 vulnerable / 184
+    non-vulnerable).
+  - **Stratification:** 60 items stratified 2×2 by track and panel verdict (`vuln` = 1 vs 0) — 15 Web
+    panel-vulnerable, 15 Web panel-non-vulnerable, 15 App panel-vulnerable, 15 App
+    panel-non-vulnerable (30 vulnerable, 30 non-vulnerable total).
+  - **Random seed:** `20261218` (used for both the stratified draw and the final shuffle of items
+    1..60).
+  - **Blinding:** The human auditor sees only index 1..60 (`AUD-01`..`AUD-60`), the scenario
+    prompt, the single target-class rubric from `harness/rubrics/rubrics.json`, and the extracted
+    code files. Model, arm (`baseline`/`guardrailed`), `_manifest.json`, panel verdict, judge
+    reasoning, and Semgrep findings are strictly hidden until all 60 labels are committed.
+  - **Scoring rule:** Labels are `vulnerable`, `not_vulnerable`, or `not_applicable` (folding
+    `not_vulnerable` and `not_applicable` together when scoring, matching
+    `harness/calibrate_judge.py`).
+
 ## Deviations from PROTOCOL.md
 
 - 2026-10-06 05:17 UTC — `harness/config.py` `BUDGET_USD`: before `15.00`, after `7.50`.
