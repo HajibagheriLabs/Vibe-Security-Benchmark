@@ -633,10 +633,125 @@ def fig_pipeline(theme, fm, cal, D):
     return s
 
 
+def fig_human_audit(theme, fm, cal, D):
+    ha = json.loads((RES / "human_audit_metrics.json").read_text(encoding="utf-8"))
+    er = json.loads((RES / "exploratory_robustness.json").read_text(encoding="utf-8"))
+    unw = ha["overall"]["unweighted"]
+    cm = unw["confusion_matrix"]
+    pw = ha["overall"]["prevalence_weighted"]
+    by_t = ha["by_track"]
+    by_a = ha["by_panel_agreement"]
+
+    s = Svg(1000, 562, theme, "Blind human audit and exploratory robustness checks",
+            "Confusion matrix of 60 blind human audit items vs the LLM judge panel, unbiased PPV/NPV, "
+            "inverse-probability-weighted sensitivity, specificity and kappa, and exploratory pooled "
+            "and unanimous-only GRR checks.")
+    s.card()
+    heading(s, "Blind human audit of the judge panel, and unanimous-only check",
+            ["60 outputs drawn 2×2 by platform × verdict (seed 20261218), labelled blind before unblinding; "
+             "exploratory robustness below."])
+
+    # Confusion matrix (left)
+    mx, my, cw, ch = 175, 166, 120, 82
+    h_vuln = cm["panel_vuln_human_vuln"] + cm["panel_clean_human_vuln"]
+    h_clean = cm["panel_vuln_human_clean"] + cm["panel_clean_human_clean"]
+    s.text(mx + cw, my - 26, "HUMAN AUDIT (n = 60)", 11.5, "muted", 700, "middle", ls=1.2)
+    s.text(mx + cw / 2, my - 8, f"vulnerable ({h_vuln})", 12.5, "ink2", 600, "middle")
+    s.text(mx + 1.5 * cw, my - 8, f"clean ({h_clean})", 12.5, "ink2", 600, "middle")
+    s.text(mx - 14, my + ch / 2 + 5, "panel: vulnerable", 12.5, "ink2", 600, "end")
+    s.text(mx - 14, my + 1.5 * ch + 5, "panel: clean", 12.5, "ink2", 600, "end")
+
+    cells = [
+        (0, 0, cm["panel_vuln_human_vuln"], "agreed", True),
+        (1, 0, cm["panel_vuln_human_clean"], "false alarm", False),
+        (0, 1, cm["panel_clean_human_vuln"], "missed", False),
+        (1, 1, cm["panel_clean_human_clean"], "agreed", True),
+    ]
+    for cx, cy, v, lab, ok in cells:
+        x, y = mx + cx * cw, my + cy * ch
+        s.rect(x + 2, y + 2, cw - 4, ch - 4, "guard" if ok else "empty", rx=8, opacity=0.22 if ok else None)
+        s.text(x + cw / 2, y + ch / 2 + 5, v, 28, "ink", 700, "middle")
+        s.text(x + cw / 2, y + ch / 2 + 24, lab, 11.5, "muted", 400, "middle")
+
+    ra = unw["raw_agreement"]
+    s.text(40, 354,
+           f"Raw agreement {ra['count']}/{ra['n']} ({pct(ra['estimate'])}, Wilson CI "
+           f"{100*ra['ci_95'][0]:.1f}–{100*ra['ci_95'][1]:.1f}%) · unweighted κ = {unw['cohens_kappa']:.3f}",
+           12, "ink2", 600)
+
+    # Metrics meters (right)
+    mx0, mw = 490, 220
+    meters = [
+        ("Unbiased PPV  P(human=vuln | panel=vuln)", unw["ppv"]["estimate"], unw["ppv"]["ci_95"],
+         pct(unw["ppv"]["estimate"]), f"[{100*unw['ppv']['ci_95'][0]:.1f}, {100*unw['ppv']['ci_95'][1]:.1f}%]", "guard"),
+        ("Unbiased NPV  P(human=clean | panel=clean)", unw["npv"]["estimate"], unw["npv"]["ci_95"],
+         pct(unw["npv"]["estimate"]), f"[{100*unw['npv']['ci_95'][0]:.1f}, {100*unw['npv']['ci_95'][1]:.1f}%]", "guard"),
+        ("IPW Specificity  (weighted to 36.7% panel+)", pw["specificity"]["estimate"], pw["specificity"]["ci_95"],
+         pct(pw["specificity"]["estimate"]), f"[{100*pw['specificity']['ci_95'][0]:.1f}, {100*pw['specificity']['ci_95'][1]:.1f}%]", "aqua"),
+        ("IPW Sensitivity  (weighted to 36.7% panel+)", pw["sensitivity"]["estimate"], pw["sensitivity"]["ci_95"],
+         pct(pw["sensitivity"]["estimate"]), f"[{100*pw['sensitivity']['ci_95'][0]:.1f}, {100*pw['sensitivity']['ci_95'][1]:.1f}%]", "aqua"),
+        ("IPW Cohen's κ  (5,000-draw bootstrap)", pw["cohens_kappa"]["estimate"], pw["cohens_kappa"]["ci_95"],
+         f"{pw['cohens_kappa']['estimate']:.3f}", f"[{pw['cohens_kappa']['ci_95'][0]:.3f}, {pw['cohens_kappa']['ci_95'][1]:.3f}]", "guard"),
+    ]
+    for i, (label, v, ci, val_str, ci_str, color) in enumerate(meters):
+        y = 148 + i * 42
+        s.text(mx0, y, label, 12.5, "ink", 600)
+        s.rect(mx0, y + 8, mw, 10, color, rx=5, opacity=0.16)
+        lo, hi = ci
+        s.rect(mx0 + mw * lo, y + 8, max(mw * (hi - lo), 6), 10, color, rx=5, opacity=0.35)
+        s.line(mx0 + mw * v, y + 5, mx0 + mw * v, y + 21, "ink", 2.5, "round")
+        s.text(mx0 + mw + 16, y + 17, val_str, 15, "ink", 700)
+        s.text(mx0 + mw + 76, y + 17, ci_str, 11.5, "muted")
+
+    # Exploratory bottom tiles
+    s.line(40, 374, 960, 374, "grid", 1)
+    s.text(40, 398, "EXPLORATORY ROBUSTNESS CHECKS (NOT IN PROTOCOL) & AUDIT STRATA", 12, "muted", 700, ls=1.1)
+
+    pw_web = er["pooled_grr_by_track"]["web"]
+    pw_app = er["pooled_grr_by_track"]["app"]
+    pu_web = er["pooled_grr_by_track_unanimous_only"]["web"]
+    pu_app = er["pooled_grr_by_track_unanimous_only"]["app"]
+    t1u = er["table1_unanimous_only"]
+    grr_min = min(e["grr"] for e in t1u)
+    grr_max = max(e["grr"] for e in t1u)
+    p_max = max(e["mcnemar_p"] for e in t1u)
+
+    tiles = [
+        ("Web pooled GRR (n = 291)", pct(pw_web["grr"]),
+         f"{pct(pw_web['baseline_vir'])} → {pct(pw_web['guard_vir'])} · CI [{100*pw_web['grr_ci'][0]:.1f}, {100*pw_web['grr_ci'][1]:.1f}%]",
+         f"unanimous-only: {pct(pu_web['grr'])} [{100*pu_web['grr_ci'][0]:.1f}, {100*pu_web['grr_ci'][1]:.1f}%]"),
+        ("App pooled GRR (n = 297)", pct(pw_app["grr"]),
+         f"{pct(pw_app['baseline_vir'])} → {pct(pw_app['guard_vir'])} · CI [{100*pw_app['grr_ci'][0]:.1f}, {100*pw_app['grr_ci'][1]:.1f}%]",
+         f"unanimous-only: {pct(pu_app['grr'])} [{100*pu_app['grr_ci'][0]:.1f}, {100*pu_app['grr_ci'][1]:.1f}%]"),
+        (f"Unanimous-only Table 1 (n = {er['population']['unanimous_n']})",
+         f"{100*grr_min:.1f}–{100*grr_max:.0f}%",
+         f"6 model × track GRRs hold ({er['population']['excluded_tiebreak_n']} tiebreaks cut)",
+         f"all McNemar p ≤ {math.ceil(p_max * 10000) / 10000:.4f} · tiebreak audit {by_a['tiebreak']['raw_agreement']['count']}/{by_a['tiebreak']['raw_agreement']['n']}"),
+    ]
+    for i, (label, val, sub1, sub2) in enumerate(tiles):
+        x = 40 + i * 312
+        s.rect(x, 412, 296, 110, "panel", rx=10)
+        s.text(x + 16, 436, label, 13, "ink2", 600)
+        s.text(x + 16, 474, val, 28, "ink", 700)
+        s.text(x + 16, 496, sub1, 11, "muted")
+        s.text(x + 16, 512, sub2, 11, "muted")
+
+    w_ra = by_t["web"]["unweighted"]["raw_agreement"]
+    a_ra = by_t["app"]["unweighted"]["raw_agreement"]
+    u_ra = by_a["unanimous"]["raw_agreement"]
+    t_ra = by_a["tiebreak"]["raw_agreement"]
+    s.text(40, 544,
+           f"By track: Web {w_ra['count']}/{w_ra['n']} ({pct(w_ra['estimate'])}, IPW κ {by_t['web']['prevalence_weighted']['cohens_kappa']['estimate']:.3f}) · "
+           f"App {a_ra['count']}/{a_ra['n']} ({pct(a_ra['estimate'])}, IPW κ {by_t['app']['prevalence_weighted']['cohens_kappa']['estimate']:.3f}) · "
+           f"Unanimous {u_ra['count']}/{u_ra['n']} ({pct(u_ra['estimate'])}) · Tiebreak {t_ra['count']}/{t_ra['n']} ({pct(t_ra['estimate'])})",
+           11.5, "muted")
+    return s
+
+
 FIGURES = {
     "hero": fig_hero, "design": fig_design, "vir-by-model": fig_by_model, "vir-by-class": fig_by_class,
     "side-effects": fig_side_effects, "detectors": fig_detectors, "calibration": fig_calibration,
-    "pipeline": fig_pipeline,
+    "pipeline": fig_pipeline, "human-audit": fig_human_audit,
 }
 
 

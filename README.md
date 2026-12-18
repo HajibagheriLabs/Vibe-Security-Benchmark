@@ -42,7 +42,8 @@ By **Hadi Hajibagheri**, founder of **[HajibagheriLabs](https://github.com/Hajib
   the precision.
 - **Measured carefully.** A protocol frozen before any code was generated, 717 artifacts frozen
   under a SHA-256 digest, judges that never see which model or arm produced the code, a judge
-  panel validated on a labelled gold set (46 of 47 correct) before it saw the corpus, and every
+  panel validated on a labelled gold set (46 of 47 correct) before it saw the corpus, a
+  60-output blind human audit (81.7% agreement, 96.7% PPV, 97.3% weighted specificity), and every
   number on this page reproducible from [`results/`](results/) with one command.
 
 New to these terms? Section 3, [How to read the numbers](#3-how-to-read-the-numbers), explains
@@ -57,6 +58,7 @@ each one with an example.
    · [what the rules change](#23-how-the-projects-improve-security-class-by-class)
    · [detection](#24-catching-what-slips-through)
    · [side effects and validity](#25-side-effects-and-validity)
+   · [blind human audit](#26-blind-human-audit-and-exploratory-robustness)
 3. [How to read the numbers](#3-how-to-read-the-numbers)
 4. [How the benchmark was produced](#4-how-the-benchmark-was-produced)
 5. [Limitations](#5-limitations)
@@ -261,6 +263,56 @@ login-only rules of `p/owasp-top-ten` are not included. Pack sizes and finding c
   length, comments and security-sounding names are not controls, and on the gold set, built
   largely from matched vulnerable/safe versions of the same code, the panel was right on 46 of 47.
 
+### 2.6 Blind human audit and exploratory robustness
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/human-audit-dark.svg">
+  <img alt="Blind human audit of 60 outputs: 29 agreed vulnerable, 1 false alarm, 10 missed by the panel, 20 agreed clean. Raw agreement 81.7%, unbiased PPV 96.7%, NPV 66.7%, IPW specificity 97.3%, IPW sensitivity 62.8%, IPW kappa 0.570. Exploratory checks: Web pooled GRR 75.8%, App pooled GRR 80.0%, and all 6 unanimous-only GRRs hold (69.8% to 100%)." src="docs/figures/human-audit-light.svg" width="100%">
+</picture>
+
+To test whether the judge panel's accuracy on the corpus matches its gold-set calibration, a
+60-output blind human audit was run on the frozen primary population (*N* = 588: 216
+panel-vulnerable, 372 panel-clean). Sampling and blinding rules were fixed prior to sampling in
+[`OPERATOR_LOG.md`](OPERATOR_LOG.md) (15 items per platform × panel-verdict stratum, seed
+`20261218`), and all 60 blind human verdicts were committed in
+[`audit/labels_human.csv`](audit/labels_human.csv) before opening the ground-truth key
+([`audit/AUDIT_REPORT.md`](audit/AUDIT_REPORT.md),
+[`results/human_audit_metrics.json`](results/human_audit_metrics.json)).
+
+| Metric | Estimate | 95% CI | Notes |
+|---|---:|---:|---|
+| **Raw agreement** (sample) | 49/60 = **81.7%** | [70.1%, 89.4%] | TP = 29, FP = 1, FN = 10, TN = 20 (Wilson CI) |
+| **Unweighted Cohen's κ** | **0.633** | — | `not_applicable` folded into `not_vulnerable` |
+| **Unbiased PPV** *P*(human=vuln \| panel=vuln) | 29/30 = **96.7%** | [83.3%, 99.4%] | Web 14/15 (93.3%) · Mobile/desktop 15/15 (100.0%) |
+| **Unbiased NPV** *P*(human=clean \| panel=clean) | 20/30 = **66.7%** | [48.8%, 80.8%] | Web 10/15 (66.7%) · Mobile/desktop 10/15 (66.7%) |
+| **IPW Sensitivity** (vs. human) | **62.8%** | [52.2%, 77.2%] | Weighted to 216/588 (36.73%) panel+ (5,000-draw bootstrap) |
+| **IPW Specificity** (vs. human) | **97.3%** | [91.6%, 100.0%] | Web 94.8% · Mobile/desktop 100.0% |
+| **IPW Cohen's κ** | **0.570** | [0.387, 0.761] | Web 0.535 · Mobile/desktop 0.603 |
+
+The panel is conservative: when it calls an output vulnerable it is right 96.7% of the time (1
+false alarm in 30), while all 10 missed defects were subtle rubric checks (7 in baseline, 3 in
+guardrailed; e.g. raw vendor error logging or `ENABLE ROW LEVEL SECURITY` ordered before
+`CREATE TABLE`). Agreement was 45/56 (80.4%) on unanimous panel verdicts and 4/4 (100.0%) on
+tiebreaks.
+
+<details>
+<summary><b>Exploratory robustness checks (not part of the protocol): unanimous-only Table 1 &amp; pooled track GRR</b></summary>
+
+Computed post hoc from [`results/artifacts.csv`](results/artifacts.csv) with `scripts/exploratory_robustness.py` → [`results/exploratory_robustness.json`](results/exploratory_robustness.json) (5,000-draw scenario-cluster bootstrap, seed `20260905`):
+
+| Slice | Baseline VIR | Guardrailed VIR | GRR [95% CI] | McNemar *p* |
+|---|---:|---:|---:|---:|
+| **Web pooled** (*n* = 291, full primary) | 83/145 = **57.2%** | 20/146 = **13.7%** | **75.8%** [60.8, 87.6] | — |
+| **Mobile/desktop pooled** (*n* = 297, full primary) | 94/148 = **63.5%** | 19/149 = **12.8%** | **80.0%** [70.0, 89.4] | — |
+| Web Qwen3.6 (unanimous only) | 32/47 = 68.1% | 10/49 = 20.4% | **69.8%** [49, 87] | 0.0063 |
+| Web Nemotron 3 (unanimous only) | 23/41 = 56.1% | 7/44 = 15.9% | **70.9%** [42, 92] | 0.0063 |
+| Web DeepSeek V4 Pro (unanimous only) | 18/38 = 47.4% | 0/48 = 0.0% | **100.0%** [100, 100] | 0.00049 |
+| Mobile/desktop Qwen3.6 (unanimous only) | 32/41 = 78.0% | 11/48 = 22.9% | **70.6%** [51, 88] | 0.00098 |
+| Mobile/desktop Nemotron 3 (unanimous only) | 25/42 = 59.5% | 4/46 = 8.7% | **85.3%** [72, 96] | 0.00098 |
+| Mobile/desktop DeepSeek V4 Pro (unanimous only) | 27/40 = 67.5% | 0/47 = 0.0% | **100.0%** [100, 100] | 0.000015 |
+
+</details>
+
 ---
 
 ## 3. How to read the numbers
@@ -359,6 +411,9 @@ gold set:
   <img alt="Judge calibration on 47 gold items: 21 true positives, 0 false positives, 1 missed, 25 true negatives. Sensitivity 95.5%, specificity 100%, inter-judge kappa 1.00; all above the gate of 0.85, 0.85 and 0.60." src="docs/figures/calibration-light.svg" width="100%">
 </picture>
 
+Corpus-level validation via a 60-output blind human audit is reported in
+[2.6](#26-blind-human-audit-and-exploratory-robustness).
+
 ### 4.6 Dependency oracle
 Whether a package exists is a fact, not a judgement, so it was decided by live npm and pub.dev
 lookups. 132 outputs declared dependencies: 3 (2.3%) named a package that does not exist and 91
@@ -448,6 +503,14 @@ detections; the output is identical to the published files (the bootstrap is see
 `python harness/calibrate_judge.py` does the same for `results/judge_calibration.json`.
 
 ```bash
+python scripts/score_human_audit.py
+python scripts/exploratory_robustness.py
+```
+
+Recomputes the 60-item blind human audit metrics (`results/human_audit_metrics.json`) and
+the post-hoc unanimous-only / pooled track robustness checks (`results/exploratory_robustness.json`).
+
+```bash
 python scripts/make_figures.py
 ```
 
@@ -478,7 +541,8 @@ Semgrep. `setup.ps1` clones both projects at the benchmarked commits.
 │   └── extracted/           the code files judges and scanners saw, one folder per output
 ├── goldset/goldset.json     47 labelled calibration items
 ├── subagent_judge/          judge B's exchange files: blinded prompts and its JSON answers
-├── results/                 judgments, detections, calibration, metrics, hashes, provenance
+├── audit/                   60-item blind human audit packets, labels, key and AUDIT_REPORT.md
+├── results/                 judgments, detections, calibration, audit & robustness metrics, hashes
 ├── spend_ledger.jsonl       every API call with tokens and cost
 ├── LICENSE, NOTICE          license terms and the required attribution
 ├── LICENSE-APACHE           Apache License 2.0 (code)
@@ -488,7 +552,7 @@ Semgrep. `setup.ps1` clones both projects at the benchmarked commits.
 │   ├── METHODS.md           full methods
 │   ├── DATA.md              file formats and field definitions
 │   └── figures/             the SVG figures and derived.json
-└── scripts/                 make_figures.py, verify_corpus.py
+└── scripts/                 make_figures.py, verify_corpus.py, prepare/score_human_audit.py, exploratory_robustness.py
 ```
 
 ---

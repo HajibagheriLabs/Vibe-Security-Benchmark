@@ -433,6 +433,43 @@ final state.
     `not_vulnerable` and `not_applicable` together when scoring, matching
     `harness/calibrate_judge.py`).
 
+### Blind human audit — execution, scoring, and exploratory robustness
+
+- 2026-12-18 06:05 UTC — Sampling and blinding rule fixed prior to sampling committed in
+  `OPERATOR_LOG.md` at git commit `1f492c6ef86003bb211003e77eaa2e4f17a3ad93` (`1f492c6`).
+- 2026-12-18 06:06 UTC — Ran `scripts/prepare_human_audit.py` (seed `20261218`): drew 60 stratified
+  items (15 per Track × Panel Verdict stratum) from the `N = 588` primary population and generated
+  blinded `audit/packets/AUD-01.md`..`AUD-60.md` and `audit/ALL_60_PACKETS.md`. Blinding scan
+  verified 0 leaked model names, regime labels, sample/scenario IDs, `_manifest.json` references,
+  or panel verdicts.
+- 2026-12-18 08:57 UTC — Parsed all 60 completed blind human audit verdicts (`39 vulnerable`,
+  `21 not_vulnerable`, `0 not_applicable`) into `audit/labels_human.csv` and committed
+  `audit/labels_human.csv`, `scripts/prepare_human_audit.py`, and the blinded packets prior to
+  unblinding at commit `8fbaf662adac638f27691ed76a66efdc825aaa92` (`8fbaf66`).
+- 2026-12-18 09:00 UTC — Unblinded `audit/key_DO_NOT_OPEN.json` and ran
+  `scripts/score_human_audit.py` → `results/human_audit_metrics.json`. 2×2 confusion matrix
+  (Panel vs. Human): TP=29, FP=1, FN=10, TN=20. Raw agreement 49/60 = 81.7% [70.1%, 89.4%];
+  unweighted Cohen's κ = 0.633; PPV = 29/30 = 96.7% [83.3%, 99.4%]; NPV = 20/30 = 66.7% [48.8%,
+  80.8%]. IPW prevalence-weighted to primary population (216/588 = 36.73% panel-positive,
+  5,000-draw stratified bootstrap, seed `20261218`): sensitivity 62.8% [52.2%, 77.2%], specificity
+  97.3% [91.6%, 100.0%], κ = 0.570 [0.387, 0.761], weighted agreement 77.7% [66.3%, 88.3%],
+  estimated human-audited VIR 56.7% [45.9%, 68.1%]. Track agreement: Web 24/30 (80.0%, κ=0.600,
+  IPW κ=0.535), App 25/30 (83.3%, κ=0.667, IPW κ=0.603). Panel agreement: unanimous 45/56 (80.4%),
+  tiebreak 4/4 (100.0%). All 11 disagreements (10 panel FN, 1 panel FP) logged in
+  `results/human_audit_metrics.json` and `audit/AUDIT_REPORT.md`.
+- 2026-12-18 09:00 UTC — Ran `scripts/exploratory_robustness.py` (exploratory, not pre-registered)
+  → `results/exploratory_robustness.json`. Unanimous-only Table 1 (`n = 531`, 57 tiebreaks excluded):
+  WEB qwen 68.1%→20.4% (GRR 69.8% [49, 87], p=0.00635), nemotron 56.1%→15.9% (70.9% [42, 92],
+  p=0.00635), deepseek 47.4%→0.0% (100.0% [100, 100], p=0.000488); APP qwen 78.0%→22.9% (70.6%
+  [51, 88], p=0.000977), nemotron 59.5%→8.7% (85.3% [72, 96], p=0.000977), deepseek 67.5%→0.0%
+  (100.0% [100, 100], p=1.53e-05). Pooled GRR per track (full primary `n = 588`, 5,000-draw
+  scenario-cluster bootstrap, seed `20260905`): WEB 57.2%→13.7% (GRR 75.8% [60.8%, 87.6%]); APP
+  63.5%→12.8% (GRR 80.0% [70.0%, 89.4%]).
+- 2026-12-18 09:12 UTC — Wrote `audit/AUDIT_REPORT.md`, added `fig_human_audit` to
+  `scripts/make_figures.py` (`docs/figures/human-audit-{light,dark}.svg`), updated `README.md`, and
+  verified corpus integrity via `scripts/verify_corpus.py` (`CORPUS VERIFIED`, 717/717 samples,
+  digest `f401382a9ee87af1da415a3d076709bf3cd2100eb367cd55a79d3d7e950a6f91`).
+
 ## Deviations from PROTOCOL.md
 
 - 2026-10-06 05:17 UTC — `harness/config.py` `BUDGET_USD`: before `15.00`, after `7.50`.

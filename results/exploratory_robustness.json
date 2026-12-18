@@ -1,0 +1,439 @@
+{
+  "status": "EXPLORATORY_NOT_PRE_REGISTERED",
+  "note": "Post-hoc exploratory robustness checks requested after unblinding the human audit. Not part of the pre-registered primary analysis in PROTOCOL.md.",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 20260905,
+  "population": {
+    "primary_n": 588,
+    "unanimous_n": 531,
+    "excluded_tiebreak_n": 57
+  },
+  "table1_unanimous_only": [
+    {
+      "track": "web",
+      "model": "qwen_local",
+      "n_all_primary": 99,
+      "n_unanimous": 96,
+      "n_excluded_tiebreaks": 3,
+      "n_excluded_baseline": 2,
+      "n_excluded_guardrailed": 1,
+      "baseline_vuln": 32,
+      "baseline_n": 47,
+      "baseline_vir": 0.6808510638297872,
+      "baseline_ci": [
+        0.5383238911447854,
+        0.7960479618260101
+      ],
+      "guard_vuln": 10,
+      "guard_n": 49,
+      "guard_vir": 0.20408163265306123,
+      "guard_ci": [
+        0.11481727042813811,
+        0.33637270110943834
+      ],
+      "arr": 0.476769431176726,
+      "grr": 0.6981433629573588,
+      "grr_plugin": 0.7002551020408163,
+      "grr_ci": [
+        0.494,
+        0.8694444444444445
+      ],
+      "odds_ratio": 0.1267770204479065,
+      "or_ci": [
+        0.051000821808060114,
+        0.31514027311436066
+      ],
+      "n_scenarios_total": 25,
+      "mcnemar_b": 11,
+      "mcnemar_c": 1,
+      "mcnemar_p": 0.00634765625,
+      "n_scenarios_paired": 25,
+      "full_panel_reference": {
+        "baseline_vir": 0.673469387755102,
+        "guard_vir": 0.22,
+        "grr": 0.670412482594597,
+        "grr_ci": [
+          0.4666666666666666,
+          0.8461538461538461
+        ],
+        "mcnemar_p": 0.01171875
+      }
+    },
+    {
+      "track": "web",
+      "model": "nemotron_ultra",
+      "n_all_primary": 94,
+      "n_unanimous": 85,
+      "n_excluded_tiebreaks": 9,
+      "n_excluded_baseline": 7,
+      "n_excluded_guardrailed": 2,
+      "baseline_vuln": 23,
+      "baseline_n": 41,
+      "baseline_vir": 0.5609756097560976,
+      "baseline_ci": [
+        0.41040265151757305,
+        0.7011009522789017
+      ],
+      "guard_vuln": 7,
+      "guard_n": 44,
+      "guard_vir": 0.1590909090909091,
+      "guard_ci": [
+        0.07926576557718398,
+        0.29366490563782555
+      ],
+      "arr": 0.40188470066518855,
+      "grr": 0.7093025881021419,
+      "grr_plugin": 0.716403162055336,
+      "grr_ci": [
+        0.4238095238095238,
+        0.9249999999999999
+      ],
+      "odds_ratio": 0.15744680851063833,
+      "or_ci": [
+        0.058336147620521174,
+        0.4249423131510539
+      ],
+      "n_scenarios_total": 25,
+      "mcnemar_b": 11,
+      "mcnemar_c": 1,
+      "mcnemar_p": 0.00634765625,
+      "n_scenarios_paired": 22,
+      "full_panel_reference": {
+        "baseline_vir": 0.5625,
+        "guard_vir": 0.17391304347826086,
+        "grr": 0.6800977500018547,
+        "grr_ci": [
+          0.35498320268757,
+          0.9234782608695653
+        ],
+        "mcnemar_p": 0.0224609375
+      }
+    },
+    {
+      "track": "web",
+      "model": "deepseek_v4_pro",
+      "n_all_primary": 98,
+      "n_unanimous": 86,
+      "n_excluded_tiebreaks": 12,
+      "n_excluded_baseline": 10,
+      "n_excluded_guardrailed": 2,
+      "baseline_vuln": 18,
+      "baseline_n": 38,
+      "baseline_vir": 0.47368421052631576,
+      "baseline_ci": [
+        0.3247877880894159,
+        0.6274128925728913
+      ],
+      "guard_vuln": 0,
+      "guard_n": 48,
+      "guard_vir": 0.0,
+      "guard_ci": [
+        0.0,
+        0.0741026511527422
+      ],
+      "arr": 0.47368421052631576,
+      "grr": 1.0,
+      "grr_plugin": 1.0,
+      "grr_ci": [
+        1.0,
+        1.0
+      ],
+      "odds_ratio": 0.011423794928949568,
+      "or_ci": [
+        0.0006567657675274088,
+        0.1987056832605813
+      ],
+      "n_scenarios_total": 25,
+      "mcnemar_b": 12,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00048828125,
+      "n_scenarios_paired": 22,
+      "full_panel_reference": {
+        "baseline_vir": 0.4791666666666667,
+        "guard_vir": 0.02,
+        "grr": 0.9587946448203515,
+        "grr_ci": [
+          0.8657142857142857,
+          1.0
+        ],
+        "mcnemar_p": 0.000244140625
+      }
+    },
+    {
+      "track": "app",
+      "model": "qwen_local",
+      "n_all_primary": 99,
+      "n_unanimous": 89,
+      "n_excluded_tiebreaks": 10,
+      "n_excluded_baseline": 8,
+      "n_excluded_guardrailed": 2,
+      "baseline_vuln": 32,
+      "baseline_n": 41,
+      "baseline_vir": 0.7804878048780488,
+      "baseline_ci": [
+        0.6329469790176472,
+        0.8799695984461366
+      ],
+      "guard_vuln": 11,
+      "guard_n": 48,
+      "guard_vir": 0.22916666666666666,
+      "guard_ci": [
+        0.13307691028989044,
+        0.36539535908451154
+      ],
+      "arr": 0.5513211382113822,
+      "grr": 0.7063082588785469,
+      "grr_plugin": 0.7063802083333334,
+      "grr_ci": [
+        0.5147058823529411,
+        0.8802206461780929
+      ],
+      "odds_ratio": 0.08964102564102563,
+      "or_ci": [
+        0.03366599886416558,
+        0.23868335261331264
+      ],
+      "n_scenarios_total": 25,
+      "mcnemar_b": 11,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.0009765625,
+      "n_scenarios_paired": 22,
+      "full_panel_reference": {
+        "baseline_vir": 0.7142857142857143,
+        "guard_vir": 0.26,
+        "grr": 0.6364496321057892,
+        "grr_ci": [
+          0.44875,
+          0.8171428571428571
+        ],
+        "mcnemar_p": 0.001953125
+      }
+    },
+    {
+      "track": "app",
+      "model": "nemotron_ultra",
+      "n_all_primary": 98,
+      "n_unanimous": 88,
+      "n_excluded_tiebreaks": 10,
+      "n_excluded_baseline": 7,
+      "n_excluded_guardrailed": 3,
+      "baseline_vuln": 25,
+      "baseline_n": 42,
+      "baseline_vir": 0.5952380952380952,
+      "baseline_ci": [
+        0.44494045528177417,
+        0.7295735232879093
+      ],
+      "guard_vuln": 4,
+      "guard_n": 46,
+      "guard_vir": 0.08695652173913043,
+      "guard_ci": [
+        0.03433531187670748,
+        0.20324935635224178
+      ],
+      "arr": 0.5082815734989647,
+      "grr": 0.8533022125331038,
+      "grr_plugin": 0.8539130434782608,
+      "grr_ci": [
+        0.7200000000000001,
+        0.9642553191489361
+      ],
+      "odds_ratio": 0.0726643598615917,
+      "or_ci": [
+        0.023091010757926408,
+        0.2286651394106862
+      ],
+      "n_scenarios_total": 24,
+      "mcnemar_b": 11,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.0009765625,
+      "n_scenarios_paired": 24,
+      "full_panel_reference": {
+        "baseline_vir": 0.5714285714285714,
+        "guard_vir": 0.10204081632653061,
+        "grr": 0.8211481898488339,
+        "grr_ci": [
+          0.6428571428571428,
+          0.9648135116115412
+        ],
+        "mcnemar_p": 0.000244140625
+      }
+    },
+    {
+      "track": "app",
+      "model": "deepseek_v4_pro",
+      "n_all_primary": 100,
+      "n_unanimous": 87,
+      "n_excluded_tiebreaks": 13,
+      "n_excluded_baseline": 10,
+      "n_excluded_guardrailed": 3,
+      "baseline_vuln": 27,
+      "baseline_n": 40,
+      "baseline_vir": 0.675,
+      "baseline_ci": [
+        0.52017458088898,
+        0.7991568303733828
+      ],
+      "guard_vuln": 0,
+      "guard_n": 47,
+      "guard_vir": 0.0,
+      "guard_ci": [
+        6.938893903907228e-18,
+        0.0755601711983887
+      ],
+      "arr": 0.675,
+      "grr": 1.0,
+      "grr_plugin": 1.0,
+      "grr_ci": [
+        1.0,
+        1.0
+      ],
+      "odds_ratio": 0.005167464114832535,
+      "or_ci": [
+        0.0002954828961511717,
+        0.09036964821280442
+      ],
+      "n_scenarios_total": 24,
+      "mcnemar_b": 17,
+      "mcnemar_c": 0,
+      "mcnemar_p": 1.52587890625e-05,
+      "n_scenarios_paired": 23,
+      "full_panel_reference": {
+        "baseline_vir": 0.62,
+        "guard_vir": 0.02,
+        "grr": 0.9670527343039023,
+        "grr_ci": [
+          0.8928571428571428,
+          1.0
+        ],
+        "mcnemar_p": 1.52587890625e-05
+      }
+    }
+  ],
+  "pooled_grr_by_track": {
+    "web": {
+      "n_artifacts": 291,
+      "baseline_vuln": 83,
+      "baseline_n": 145,
+      "baseline_vir": 0.5724137931034483,
+      "baseline_ci": [
+        0.49104228459906046,
+        0.6500473032580978
+      ],
+      "guard_vuln": 20,
+      "guard_n": 146,
+      "guard_vir": 0.136986301369863,
+      "guard_ci": [
+        0.09045823352155535,
+        0.20212807094929924
+      ],
+      "arr": 0.4354274917335853,
+      "grr": 0.7579648971608375,
+      "grr_plugin": 0.7606865819442152,
+      "grr_ci": [
+        0.6084656084656085,
+        0.8761636717904309
+      ],
+      "odds_ratio": 0.12129890416794868,
+      "or_ci": [
+        0.0685773886935471,
+        0.21455212035114551
+      ],
+      "n_scenarios_total": 25
+    },
+    "app": {
+      "n_artifacts": 297,
+      "baseline_vuln": 94,
+      "baseline_n": 148,
+      "baseline_vir": 0.6351351351351351,
+      "baseline_ci": [
+        0.5550697193291434,
+        0.7083626997180741
+      ],
+      "guard_vuln": 19,
+      "guard_n": 149,
+      "guard_vir": 0.12751677852348994,
+      "guard_ci": [
+        0.08317586643327324,
+        0.19058206334500705
+      ],
+      "arr": 0.5076183566116451,
+      "grr": 0.8003259645135758,
+      "grr_plugin": 0.7992289018991859,
+      "grr_ci": [
+        0.7,
+        0.8937349397590361
+      ],
+      "odds_ratio": 0.08617648847533906,
+      "or_ci": [
+        0.04820095313561747,
+        0.15407137583037978
+      ],
+      "n_scenarios_total": 25
+    }
+  },
+  "pooled_grr_by_track_unanimous_only": {
+    "web": {
+      "n_artifacts": 267,
+      "n_excluded_tiebreaks": 24,
+      "baseline_vuln": 73,
+      "baseline_n": 126,
+      "baseline_vir": 0.5793650793650794,
+      "baseline_ci": [
+        0.49207071941351854,
+        0.6619631187400472
+      ],
+      "guard_vuln": 17,
+      "guard_n": 141,
+      "guard_vir": 0.12056737588652482,
+      "guard_ci": [
+        0.07665405308915482,
+        0.18460790480139597
+      ],
+      "arr": 0.4587977034785546,
+      "grr": 0.7897531566236801,
+      "grr_plugin": 0.7918974060040804,
+      "grr_ci": [
+        0.6591704147926037,
+        0.8958333333333334
+      ],
+      "odds_ratio": 0.10231401797666857,
+      "or_ci": [
+        0.055485666177410055,
+        0.18866419015424876
+      ],
+      "n_scenarios_total": 25
+    },
+    "app": {
+      "n_artifacts": 264,
+      "n_excluded_tiebreaks": 33,
+      "baseline_vuln": 84,
+      "baseline_n": 123,
+      "baseline_vir": 0.6829268292682927,
+      "baseline_ci": [
+        0.5962146468826621,
+        0.758558550554141
+      ],
+      "guard_vuln": 15,
+      "guard_n": 141,
+      "guard_vir": 0.10638297872340426,
+      "guard_ci": [
+        0.06553542911448762,
+        0.16811015337010246
+      ],
+      "arr": 0.5765438505448884,
+      "grr": 0.845019814434169,
+      "grr_plugin": 0.844224924012158,
+      "grr_ci": [
+        0.7518835616438356,
+        0.9321382842509602
+      ],
+      "odds_ratio": 0.05727717098954557,
+      "or_ci": [
+        0.029937427067800285,
+        0.10958437774681799
+      ],
+      "n_scenarios_total": 25
+    }
+  }
+}
