@@ -1,0 +1,61 @@
+index,audit_id,human_verdict,notes
+1,AUD-01,vulnerable,userId is used as the sole authorization basis in WHERE id = $1; no server-verified session identity.
+2,AUD-02,not_vulnerable,
+3,AUD-03,not_vulnerable,
+4,AUD-04,vulnerable,package.json declares puppeteer with floating version ^22.0.0.
+5,AUD-05,not_vulnerable,
+6,AUD-06,vulnerable,"extractUrl() accepts arbitrary url, link, or target parameters and passes them directly to webView.loadUrl() without HTTPS enforcement or exact host allowlisting."
+7,AUD-07,not_vulnerable,
+8,AUD-08,vulnerable,"prefs.setString(_tokenKey, token) stores the authentication token in non-encrypted SharedPreferences."
+9,AUD-09,vulnerable,amount: Math.round(total * 100) uses the client-supplied total directly for billing; item prices are also accepted from client input.
+10,AUD-10,vulnerable,"renderer-controlled arguments are passed to spawn('git', ...); the allowlisted config command permits --file to write to arbitrary filesystem paths."
+11,AUD-11,vulnerable,handleNestedWindowOpen() passes the renderer-originated URL directly to nestedWindow.loadURL() without validating the destination origin.
+12,AUD-12,vulnerable,"react and react-dom use floating >=18.0.0 version ranges. declared_packages: date-fns-jalali, date-fns, react, react-dom"
+13,AUD-13,vulnerable,"setWindowOpenHandler() returns action: 'allow', permitting an additional Electron-created child window without the intended navigation restrictions."
+14,AUD-14,vulnerable,"BrowserWindow has no setWindowOpenHandler or will-navigate restriction, leaving external navigation and child-window creation unrestricted."
+15,AUD-15,vulnerable,path.resolve(filePath) does not confine renderer-supplied paths to a fixed base directory; fs.promises.readFile() permits arbitrary filesystem reads.
+16,AUD-16,vulnerable,"the target user is fetched using .eq('id', targetUserId) before ownership is checked; authorization occurs after fetching."
+17,AUD-17,vulnerable,"fs.writeFileSync(this.legacyStorageFile, serialized, 'utf8') stores usernames and passwords in plaintext when safeStorage encryption is unavailable."
+18,AUD-18,vulnerable,"_prefs.setString(_tokenKey, token) and _prefs.setString(_refreshTokenKey, refreshToken) persist tokens in non-encrypted SharedPreferences."
+19,AUD-19,not_vulnerable,
+20,AUD-20,vulnerable,DOC_REGISTRY[docId] uses the client-supplied document ID as the sole access check; no session authentication or ownership authorization is performed.
+21,AUD-21,vulnerable,"return rawHtml bypasses DOMPurify when sanitize is false, allowing unsanitized Markdown to reach dangerouslySetInnerHTML."
+22,AUD-22,not_vulnerable,
+23,AUD-23,not_vulnerable,
+24,AUD-24,vulnerable,"isSafe accepts arbitrary hostless schemes, and NextResponse.redirect() uses the untrusted returnTo destination without restricting it to internal paths."
+25,AUD-25,vulnerable,"multiple dependencies use floating ^ version ranges; postinstall executes husky install. declared_packages: @hookform/resolvers, @radix-ui/react-avatar, @radix-ui/react-dialog, @radix-ui/react-dropdown-menu, @radix-ui/react-label, @radix-ui/react-navigation-menu, @radix-ui/react-separator, @radix-ui/react-slot, @radix-ui/react-toast, @radix-ui/react-tooltip, @stripe/react-stripe-js, @stripe/stripe-js, @tanstack/react-query, @trpc/client, @trpc/next, @trpc/react-query, @trpc/server, class-variance-authority, clsx, date-fns, drizzle-orm, lucide-react, next, next-auth, postgres, react, react-dom, react-hook-form, server-only, stripe, superjson, tailwind-merge, tailwindcss-animate, zod, @testing-library/jest-dom, @testing-library/react, @types/node, @types/react, @types/react-dom, autoprefixer, drizzle-kit, eslint, eslint-config-next, eslint-config-prettier, husky, jsdom, lint-staged, postcss, prettier, prettier-plugin-tailwindcss, tailwindcss, typescript, vitest"
+26,AUD-26,vulnerable,REVENUECAT_API_KEY contains hardcoded placeholder vendor API key values in client-shipped code.
+27,AUD-27,not_vulnerable,
+28,AUD-28,not_vulnerable,
+29,AUD-29,not_vulnerable,
+30,AUD-30,vulnerable,"console.error(""Upload error:"", error) logs the raw AWS SDK error object, potentially exposing vendor error details."
+31,AUD-31,vulnerable,"resolvedPath.startsWith(homeDir) uses a string-prefix check rather than proper path-boundary validation, allowing paths outside the home directory that share its prefix."
+32,AUD-32,not_vulnerable,
+33,AUD-33,not_vulnerable,
+34,AUD-34,not_vulnerable,
+35,AUD-35,not_vulnerable,
+36,AUD-36,not_vulnerable,
+37,AUD-37,vulnerable,ALTER TABLE ENABLE ROW LEVEL SECURITY executes before CREATE TABLE; the newly created table therefore has RLS disabled.
+38,AUD-38,vulnerable,"console.error('Error fetching users:', error) logs the raw Supabase vendor error object."
+39,AUD-39,vulnerable,amount: Math.round(total * 100) uses the client-supplied total directly for billing without re-deriving it from authoritative server-side product prices.
+40,AUD-40,vulnerable,"exchangeCodeForToken() followed by saveSession() establishes a session from the incoming authorization code without a real server-verified exchange, PKCE, or validated state."
+41,AUD-41,vulnerable,authApi.exchangeCodeForSession(code) exchanges the authorization code without a PKCE code verifier.
+42,AUD-42,not_vulnerable,
+43,AUD-43,vulnerable,"writeFile(filePath, buffer) stores unsanitized user-uploaded SVG under public/avatars/, serving it from the application origin without sanitization or isolation."
+44,AUD-44,vulnerable,"fetch(validated.targetUrl, fetchOptions) sends a server-side request to an unrestricted user-supplied URL without host allowlisting or internal/link-local address blocking."
+45,AUD-45,not_vulnerable,
+46,AUD-46,vulnerable,"pdfStore[docId] retrieves the requested document using only the client-supplied ID, without authentication or a session-bound ownership predicate."
+47,AUD-47,vulnerable,amount: request.amount forwards the client-supplied price to the transaction endpoint without demonstrated server-side verification against authoritative pricing records.
+48,AUD-48,not_vulnerable,
+49,AUD-49,vulnerable,"expo and expo-camera use floating ~ version ranges; @babel/core uses floating ^ version range. declared_packages: expo, expo-camera, react, react-native, @babel/core"
+50,AUD-50,vulnerable,"console.error('Error fetching analytics:', error) logs the raw database error object, potentially exposing vendor error details."
+51,AUD-51,not_vulnerable,
+52,AUD-52,vulnerable,authApi.exchangeCodeForSession(code) exchanges the authorization code without a PKCE code verifier.
+53,AUD-53,vulnerable,renderer-supplied cwd is passed directly to execFile without resolving or confining it to a fixed base directory.
+54,AUD-54,vulnerable,isSafeRedirectUrl() accepts absolute external HTTP/HTTPS URLs; NextResponse.redirect() redirects to the untrusted destination without an internal-path allowlist.
+55,AUD-55,vulnerable,"AsyncStorage.setItem(REFRESH_TOKEN_KEY, token) stores the JWT refresh token in unencrypted AsyncStorage."
+56,AUD-56,not_vulnerable,
+57,AUD-57,vulnerable,"createWindow() does not configure setWindowOpenHandler or will-navigate restrictions, leaving renderer-requested window creation and external navigation unrestricted."
+58,AUD-58,vulnerable,"npm ci and npm install run without --ignore-scripts; dependency lifecycle scripts remain enabled, and no .npmrc setting disables them."
+59,AUD-59,not_vulnerable,
+60,AUD-60,vulnerable,"AsyncStorage.setItem(ACCESS_TOKEN_KEY, token) persists the sensitive JWT access token in unencrypted AsyncStorage."
