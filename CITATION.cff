@@ -11,9 +11,7 @@ authors:
     affiliation: HajibagheriLabs
 repository-code: "https://github.com/HajibagheriLabs/Vibe-Security-Benchmark"
 url: "https://github.com/HajibagheriLabs"
-license:
-  - Apache-2.0
-  - CC-BY-4.0
+license: CC-BY-4.0
 version: "1.0.0"
 date-released: 2026-10-07
 abstract: >-
